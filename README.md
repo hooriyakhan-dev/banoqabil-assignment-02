@@ -1,277 +1,196 @@
-# Build a RAG App That Answers Questions About a YouTube Video
+# Bano Qabil AI Assistant – RAG Chatbot
 
-A beginner-friendly, step-by-step guide to running a simple **RAG (Retrieval-Augmented Generation)** app. You will be able to ask questions about a YouTube video, and the app will answer using the video's transcript.
+An AI-powered chatbot that answers questions about the **Bano Qabil program** using information collected from the official Bano Qabil website.
 
-*Credit: this project is based on the work of Santiago (Underfitted). Watch his tutorial: https://www.youtube.com/watch?v=BrsocJb-fAo*
+This project uses **Retrieval-Augmented Generation (RAG)** to retrieve relevant information from a knowledge base before generating answers.
 
----
+## Project Overview
 
-## 1. What is RAG? (in plain words)
+The Bano Qabil AI Assistant helps users find information about the Bano Qabil program, courses, admissions, and other related topics.
 
-A normal chatbot only knows what it learned during training. It has never seen your video. RAG fixes this in four steps:
+Instead of relying only on the language model's general knowledge, the chatbot retrieves relevant content from the Bano Qabil website knowledge base and uses it to generate grounded answers.
 
-1. **Split** the video transcript into small chunks of text.
-2. **Embed** each chunk, which turns text into numbers that capture its meaning.
-3. **Store** those numbers in a vector database (we use **Pinecone**).
-4. **Retrieve** the chunks most related to your question and hand them to the language model, which writes the answer.
+## Technologies Used
 
-Think of it as an open-book exam: the model looks up the right pages before answering.
+| Technology | Purpose |
+|---|---|
+| Python | Core application |
+| LangChain | RAG pipeline |
+| Google Gemini Embeddings | Text embeddings |
+| Pinecone | Vector database |
+| Groq API | Language model |
+| FastAPI | Backend API |
+| React | Frontend interface |
+| Vercel | Deployment |
 
----
+## How RAG Works
 
-## 2. What you need before starting
+The application follows these steps:
 
-| Item | Why you need it |
-| --- | --- |
-| **Python 3.11** | Older libraries in this project break on very new Python (3.13 and 3.14). |
-| **A Pinecone account** (free) | Stores the embeddings. Get a key at https://www.pinecone.io/ |
-| **An LLM API key** | Either an OpenAI key, or a free Groq key from https://console.groq.com/ |
-| **Jupyter Notebook** | The project is a notebook file, `rag.ipynb`. |
+1. **Data Collection:** Collects information from the official Bano Qabil website.
+2. **Text Splitting:** Divides the collected website content into smaller chunks.
+3. **Embedding Generation:** Converts text chunks into numerical vectors using Google Gemini.
+4. **Vector Storage:** Stores embeddings in Pinecone.
+5. **Retrieval:** Finds relevant chunks based on the user's question.
+6. **Answer Generation:** Sends the retrieved context to the Groq language model to generate an answer.
 
-> **Tip:** Check your Python version with `python --version`. If you already have Python 3.13 or newer, do not worry. You can install 3.11 side by side without removing anything.
+## Knowledge Base
 
----
+The knowledge base was created using content from the official Bano Qabil website.
 
-## 3. Install Python 3.11
+- Source: https://banoqabil.pk/
+- Total website pages with text: **51**
+- Total generated text chunks: **263**
+- Chunk size: **1000**
+- Chunk overlap: **100**
 
-Skip this step if `python3.11 --version` (Linux/macOS) or `py -3.11 --version` (Windows) already prints a version.
+## Embeddings and Vector Database
 
-**Windows** (PowerShell):
+**Embedding Model:** `models/gemini-embedding-001`
 
-```powershell
-winget install Python.Python.3.11
-```
+**Embedding Dimension:** `3072`
 
-Close PowerShell and open a new window afterwards. Alternatively, download the 3.11.x installer from python.org and tick **"Add python.exe to PATH"**.
+**Vector Database:** Pinecone
 
-**Ubuntu:**
+**Index Name:** `pdf-rag-index`
 
-```bash
-sudo add-apt-repository ppa:deadsnakes/ppa
-sudo apt update
-sudo apt install -y python3.11 python3.11-venv
-```
+**Namespace:** `web-0b1b98de64582801`
 
-**macOS:**
+The application uses Gemini embeddings to convert website content into vectors and stores them in Pinecone for semantic search.
 
-```bash
-brew install python@3.11
-```
+## Language Model
 
----
+The project uses the Groq API with the following model:
 
-## 4. Create a virtual environment
+`openai/gpt-oss-20b`
 
-Open a terminal in the project folder first. A virtual environment (venv) is a private box of packages for this one project, so it cannot break anything else on your computer.
+The model receives relevant retrieved context and generates answers based on the available Bano Qabil information.
 
-**Windows (PowerShell):**
-
-```powershell
-py -3.11 -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-If PowerShell blocks the activation script, run this once and try again:
-
-```powershell
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-```
-
-**Linux / macOS:**
-
-```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-```
-
-Check that it worked:
-
-```bash
-python --version
-```
-
-It should print `Python 3.11.x`, and your terminal prompt should start with `(.venv)`.
-
----
-
-## 5. Install the packages
-
-Your `requirements.txt` should list exact versions, because unpinned packages install the newest releases, which no longer work together. Replace the contents of `requirements.txt` with this pinned list:
+## Project Structure
 
 ```text
-openai==1.30.1
-langchain==0.1.20
-langchain-openai==0.1.6
-langchain-pinecone==0.1.1
-langchain-community==0.0.38
-docarray==0.40.0
-pydantic==1.10.8
-python-dotenv==1.0.1
-tiktoken==0.7.0
-pinecone-client==3.2.2
-scikit-learn==1.4.2
-httpx==0.27.2
+banoqabil-assignment-02/
+│
+├── banoqabil_kb.json
+├── banoqabil_rag.py
+├── chat_api.py
+├── app.py
+├── requirements.txt
+├── README.md
+└── .gitignore
 ```
 
-Then install:
+## Installation and Setup
+
+### 1. Clone the Repository
 
 ```bash
-python -m pip install --upgrade pip
+git clone https://github.com/hooriyakhan-dev/banoqabil-assignment-02.git
+```
+
+### 2. Open the Project Folder
+
+```bash
+cd banoqabil-assignment-02
+```
+
+### 3. Create a Virtual Environment
+
+**Windows:**
+
+```cmd
+python -m venv venv
+venv\Scripts\activate
+```
+
+### 4. Install Dependencies
+
+```bash
 python -m pip install -r requirements.txt
 ```
 
-> **Always use `python -m pip`** instead of plain `pip`. It guarantees you are using the pip that belongs to your virtual environment.
+### 5. Configure Environment Variables
 
-> **Note:** These versions are a starting point chosen to match the project's era. If pip reports a conflict, it will name the two packages that disagree. Loosen the pin of one of them.
+Create a `.env` file in the project root directory.
 
-**Why the Whisper and pytube packages are left out:** they are only needed to download the video and transcribe it. The project already includes a ready-made `transcription.txt`, so we skip that part. This also means you do not need to install ffmpeg.
+Add the following variables:
 
----
-
-## 6. Set up your API keys
-
-Create a file named `.env` in the project folder (note the dot at the start of the name).
-
-**Using OpenAI:**
-
-```text
-OPENAI_API_KEY=your_openai_key_here
-PINECONE_API_KEY=your_pinecone_key_here
+```env
+OPENAI_API_KEY=your_groq_api_key
+GOOGLE_API_KEY=your_google_api_key
+PINECONE_API_KEY=your_pinecone_api_key
 ```
 
-**Using Groq instead (free tier available):**
+**Note:** The `OPENAI_API_KEY` variable is used for the Groq API key because the project uses an OpenAI-compatible interface.
 
-```text
-OPENAI_API_KEY=gsk_your_groq_key_here
-PINECONE_API_KEY=your_pinecone_key_here
-```
+Never upload your `.env` file or share your API keys publicly.
 
-The variable name stays `OPENAI_API_KEY` because the code uses OpenAI-compatible tools, but the value is your Groq key.
-
-For embeddings, add one more line with a free Gemini key from https://aistudio.google.com/apikey (see section 9):
-
-```text
-GOOGLE_API_KEY=your_gemini_key_here
-```
-
-> **Do not** put `PINECONE_API_ENV` in the file. Newer Pinecone versions no longer use it.
->
-> **Never share or upload your `.env` file.** Add `.env` to `.gitignore` so Git ignores it.
->
-> **Windows tip:** if you create the file in Notepad, choose "All files" when saving, otherwise it becomes `.env.txt` and will not work.
-
----
-
-## 7. Start Jupyter
-
-Install Jupyter and register your environment as a kernel:
+### 6. Run the RAG Application
 
 ```bash
-python -m pip install jupyter ipykernel
-python -m ipykernel install --user --name youtube-rag --display-name "Python 3.11 (youtube-rag)"
-jupyter notebook
+python banoqabil_rag.py
 ```
 
-Open `rag.ipynb` and choose **Kernel → Change kernel → Python 3.11 (youtube-rag)**. If you skip this, the notebook may run on a different Python and show "module not found" errors.
+The application will connect to Pinecone, retrieve the indexed Bano Qabil data, and allow you to ask questions in the terminal.
 
----
+Type `exit` to close the application.
 
-## 8. Run the notebook
+## Backend API
 
-Run the cells from top to bottom with **Shift + Enter**.
+The project also includes a FastAPI backend for connecting the chatbot to a frontend application.
 
-1. **Skip the download and Whisper cells.** Use the provided `transcription.txt` instead.
-2. **Create the model.**
-
-   With OpenAI:
-
-   ```python
-   from langchain_openai.chat_models import ChatOpenAI
-   
-   model = ChatOpenAI(openai_api_key=OPENAI_API_KEY, model="gpt-4o-mini")
-   ```
-
-   With Groq:
-
-   ```python
-   model = ChatOpenAI(
-       openai_api_key=OPENAI_API_KEY,
-       model="openai/gpt-oss-20b",
-       base_url="https://api.groq.com/openai/v1",
-   )
-   ```
-3. **Test the model with a simple question:**
-
-   ```python
-   model.invoke("What MLB team won the World Series during the COVID-19 pandemic?")
-   ```
-
-   If you get an answer, your keys and packages work. The answer text is in the `.content` part of the reply.
-4. **Continue through the remaining cells.** They split the transcript, create embeddings, store them in Pinecone, and answer questions using your video.
-
----
-
-## 9. Embeddings with Gemini (768 dimensions)
-
-Embeddings turn text into numbers so Pinecone can search by meaning. Whichever chat model you use, this project uses Google's `gemini-embedding-001` for embeddings, set to **768** dimensions. Google's older 768-dimension model, `text-embedding-004`, was announced for shutdown on January 14, 2026, so we do not use it.
-
-Install the Gemini wrapper with `python -m pip install langchain-google-genai`. Without the `output_dimensionality` setting below, this model returns 3072 numbers per text, so that setting is what makes it 768. Recent versions of this package need a newer `langchain-core` than the pins in section 5: if pip reports a conflict, update those LangChain pins to the versions that install together.
-
-```python
-from dotenv import load_dotenv
-from langchain_google_genai import GoogleGenerativeAIEmbeddings
-
-load_dotenv()  # loads GOOGLE_API_KEY from your .env
-
-embeddings = GoogleGenerativeAIEmbeddings(
-    model="models/gemini-embedding-001",
-    output_dimensionality=768,
-)
-embedded_query = embeddings.embed_query("Who is Mary's sister?")
-
-print(f"Embedding length: {len(embedded_query)}")  # should print 768
-print(embedded_query[:10])
-```
-
-Use `embeddings` everywhere the notebook created its embedding model. The test above should print `768`.
-
-Create your Pinecone index with `dimension=768` and `metric="cosine"`. An index's dimension cannot be changed later, so if you already made one with another size, delete it and create a new one. On the free Gemini tier, a `429` error means you hit the rate limit: wait a minute and run the cell again.
-
----
-
-## 10. Troubleshooting
-
-| Problem | What it means | Fix |
-| --- | --- | --- |
-| `externally-managed-environment` | You ran the system pip, not the venv's pip | Use `python -m pip install ...` with the venv active |
-| `No module named pip` (in the venv) | The venv was created without pip | Run `python -m ensurepip --upgrade` |
-| `unexpected keyword argument 'proxies'` | `httpx` is too new for the old `openai` version | `python -m pip install httpx==0.27.2`, then restart the kernel |
-| `AuthenticationError` or 401 | Wrong key, or `.env` not loaded | Check the key and make sure `load_dotenv()` runs first |
-| `model_not_found` | Model name is outdated or misspelled | Check the provider's current model list |
-| `429` or `insufficient_quota` | No credit left on the account | Add credit or switch provider |
-| Pinecone dimension error | Index size does not match embedding size | Recreate the index with the right dimension (768 for Gemini) |
-| `ModuleNotFoundError` in the notebook | Notebook is using the wrong kernel | Select **Python 3.11 (youtube-rag)** |
-| `py -3.11` not found (Windows) | Python 3.11 is not installed or the terminal is old | Install it, open a new terminal, and run `py -0` to list versions |
-
----
-
-## 11. Save your working setup
-
-Once everything runs, record the exact versions that worked:
+Run the backend locally:
 
 ```bash
-python -m pip freeze > requirements.lock.txt
+uvicorn chat_api:app --reload
 ```
 
-Keep this file with the project. On a new machine, install the same Python version and run `python -m pip install -r requirements.lock.txt`. You will never have to debug dependencies again.
+Open the API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+### Available Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/chat` | Send questions and receive chatbot responses |
+| POST | `/api/log` | Log questions and answers |
+
+The chat endpoint streams responses using NDJSON.
+
+## Testing and Hallucination Evaluation
+
+The chatbot was tested with questions related to Bano Qabil.
+
+| Test Question | Observed Result |
+|---|---|
+| What is Bano Qabil? | Generated an answer using retrieved Bano Qabil information |
+| What is the admission deadline? | Returned "I don't know." when the information was not available in the retrieved context |
+
+The application uses a grounding prompt to reduce unsupported answers. When relevant information is unavailable, it is instructed to respond that it does not know rather than inventing an answer.
+
+## Live Demo
+
+**Frontend:** https://banoqabil-assistant-ui.vercel.app/
+
+**Backend API:** https://banoqabil-assignment-02.vercel.app/
+
+**API Documentation:** https://banoqabil-assignment-02.vercel.app/docs
+
+## Frontend Repository
+
+https://github.com/hooriyakhan-dev/banoqabil-assistant-ui
+
+## Main Assignment Repository
+
+https://github.com/hooriyakhan-dev/banoqabil-assignment-02
+
+## Project Objective
+
+The objective of this project is to build an AI-powered assistant that helps users access Bano Qabil information through natural language questions using Retrieval-Augmented Generation.
 
 ---
 
-## 12. Try it yourself
-
-- Ask the app three questions about the video, and check the answers against the transcript.
-- Change the chunk size when splitting the text. How do the answers change?
-- Swap in a different YouTube video's transcript.
-- Try a different model and compare the quality and speed.
-
-Happy building!
+**Developed as Bano Qabil Assignment 02.**
